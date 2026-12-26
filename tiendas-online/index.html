@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="tiendas.css?v=2">
+<link rel="stylesheet" href="tiendas.css?v=3">
 <script defer src="../assets/stats.js"></script>
 </head>
 <body>
@@ -194,18 +194,30 @@
 
 <section class="close dark" id="contacto">
   <div class="wrap">
-    <h2>Cuéntame qué vendes.</h2>
-    <p>Soy Sebastian, de HeroBytes. Dime cuántos productos tienes y desde qué ciudad envías, y te respondo con el paquete que te sirve.</p>
-    <p class="chosen" id="chosen" hidden></p>
-    <p class="address">herobytes.co@gmail.com</p>
-    <div class="ways" id="ways">
-      <a class="btn" id="via-gmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=herobytes.co@gmail.com&amp;su=Quiero%20mi%20tienda%20online&amp;body=Hola%20Sebastian%2C%0A%0AQu%C3%A9%20vendo%3A%20%0ACu%C3%A1ntos%20productos%20tengo%3A%20%0ADesde%20qu%C3%A9%20ciudad%20env%C3%ADo%3A%20" target="_blank" rel="noopener">Escribir desde Gmail</a>
-      <button class="btn line" type="button" id="copy-mail">Copiar correo</button>
-      <a class="btn line" id="via-app" href="mailto:herobytes.co@gmail.com?subject=Quiero%20mi%20tienda%20online&amp;body=Hola%20Sebastian%2C%0A%0AQu%C3%A9%20vendo%3A%20%0ACu%C3%A1ntos%20productos%20tengo%3A%20%0ADesde%20qu%C3%A9%20ciudad%20env%C3%ADo%3A%20">Abrir mi app de correo</a>
-      <!-- WhatsApp: set the number in WHATSAPP below and this button shows up. -->
-      <a class="btn line" id="via-whatsapp" href="#contacto" target="_blank" rel="noopener" hidden>Escribir por WhatsApp</a>
+    <div class="pitch">
+      <h2>Cuéntame qué vendes.</h2>
+      <p>Soy Sebastian, de HeroBytes. Dime cuántos productos tienes y desde qué ciudad envías, y te respondo con el paquete que te sirve.</p>
     </div>
-    <p class="copied" id="copied" role="status"></p>
+    <div class="card">
+      <p class="chosen" id="chosen" hidden></p>
+      <a class="btn primary" id="write" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=herobytes.co@gmail.com&amp;su=Quiero%20mi%20tienda%20online&amp;body=Hola%20Sebastian%2C%0A%0AQu%C3%A9%20vendo%3A%20%0ACu%C3%A1ntos%20productos%20tengo%3A%20%0ADesde%20qu%C3%A9%20ciudad%20env%C3%ADo%3A%20" target="_blank" rel="noopener">Escríbeme por Gmail</a>
+      <div class="mail">
+        <span>herobytes.co@gmail.com</span>
+        <button type="button" id="copy-mail" aria-label="Copiar correo" title="Copiar correo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
+      </div>
+      <p class="copied" id="copied" role="status"></p>
+      <p class="other"><a id="other" href="mailto:herobytes.co@gmail.com?subject=Quiero%20mi%20tienda%20online&amp;body=Hola%20Sebastian%2C%0A%0AQu%C3%A9%20vendo%3A%20%0ACu%C3%A1ntos%20productos%20tengo%3A%20%0ADesde%20qu%C3%A9%20ciudad%20env%C3%ADo%3A%20">o abre tu app de correo</a></p>
+      <!-- WhatsApp: set the number in WHATSAPP below and this button shows up. -->
+      <a class="btn ghost" id="via-whatsapp" href="#contacto" target="_blank" rel="noopener" hidden>Escríbeme por WhatsApp</a>
+      <div class="after">
+        <h3>Qué pasa después</h3>
+        <ol>
+          <li>Me cuentas qué vendes y cómo envías.</li>
+          <li>Te respondo con el paquete que te sirve.</li>
+          <li>Si te convence, firmamos un acuerdo de una página y empiezo con el 50% de anticipo.</li>
+        </ol>
+      </div>
+    </div>
   </div>
 </section>
 </main>
@@ -218,14 +230,18 @@
   var MAIL = 'herobytes.co@gmail.com';
   var WHATSAPP = ''; // digits with country code, e.g. 57XXXXXXXXXX
   var BODY = 'Hola Sebastian,\n\nQué vendo: \nCuántos productos tengo: \nDesde qué ciudad envío: ';
-  var gmail = document.getElementById('via-gmail'), app = document.getElementById('via-app'),
+  var write = document.getElementById('write'), other = document.getElementById('other'),
     wa = document.getElementById('via-whatsapp'), chosen = document.getElementById('chosen'),
     copy = document.getElementById('copy-mail'), status = document.getElementById('copied'), plan = '';
+  // On phones the mail app is the reliable way; Gmail's compose link is meant for computers.
+  var touch = matchMedia('(pointer: coarse)').matches;
 
   function update() {
     var subject = 'Quiero mi tienda online' + (plan ? ' - paquete ' + plan : '');
-    gmail.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + MAIL + '&su=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(BODY);
-    app.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(BODY);
+    var gmail = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + MAIL + '&su=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(BODY);
+    var app = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(BODY);
+    write.href = touch ? app : gmail;
+    other.href = touch ? gmail : app;
     if (WHATSAPP) {
       wa.hidden = false;
       wa.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola Sebastian, ' + subject.toLowerCase() + '.');
@@ -233,18 +249,20 @@
     chosen.hidden = !plan;
     chosen.textContent = plan ? 'Paquete elegido: ' + plan : '';
   }
+  if (touch) {
+    write.textContent = 'Escríbeme un correo';
+    write.removeAttribute('target');
+    other.textContent = 'o escribe desde Gmail en el navegador';
+    other.target = '_blank';
+    other.rel = 'noopener';
+  }
   document.querySelectorAll('a[href="#contacto"]:not(#via-whatsapp)').forEach(function (a) {
     a.addEventListener('click', function () { plan = a.dataset.plan || plan; update(); });
   });
 
-  // On phones the mail app is the reliable way; Gmail's compose link is meant for computers.
-  if (matchMedia('(pointer: coarse)').matches) {
-    app.classList.remove('line'); gmail.classList.add('line');
-    document.getElementById('ways').prepend(app);
-  }
-
   function done(ok) {
-    status.textContent = ok ? 'Copiado. Pégalo en tu correo.' : 'No se pudo copiar: mantén presionado el correo para copiarlo.';
+    status.textContent = ok ? 'Copiado' : 'No se pudo copiar: mantén presionado el correo.';
+    copy.classList.toggle('ok', ok);
   }
   function fallback() {
     var t = document.createElement('textarea');
