@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounts receivable aging with partial payments: Excel and Google Sheets formulas - HeroBytes</title>
+<meta name="description" content="Build an AR aging report that handles partial payments: two sheets, copy-paste formulas for balance, days overdue and buckets, and a check for mistyped invoices.">
+<meta property="og:title" content="Accounts receivable aging with partial payments: Excel and Google Sheets formulas">
+<meta property="og:description" content="Build an AR aging report that handles partial payments: two sheets, copy-paste formulas for balance, days overdue and buckets, and a check for mistyped invoices.">
+<meta property="og:image" content="https://heroslaver-tech.github.io/herobytes/assets/templates/recv-dashboard.png">
+<link rel="canonical" href="https://heroslaver-tech.github.io/herobytes/templates/accounts-receivable-tracker/aging-report-partial-payments.html">
+<link rel="icon" href="../../assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/stats.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="../../"><img src="../../assets/logo.svg" alt=""> HeroBytes</a>
+  <nav class="nav"><a href="../../">Home</a><a class="cta" href="./">The tracker</a></nav>
+</div></header>
+
+<main>
+  <div class="wrap hero article" style="padding-bottom:16px">
+    <span class="eyebrow">Guide &middot; Excel and Google Sheets</span>
+    <h1>Accounts receivable aging with partial payments: the formulas</h1>
+    <p class="lead">Most aging examples assume an invoice is either paid or unpaid. Real clients pay in pieces. Here is a small setup, two sheets and five formulas, that ages only what is still owed.</p>
+  </div>
+
+  <section style="border-top:0;padding-top:16px"><div class="wrap article">
+    <h3>1. Two sheets</h3>
+    <p>Name them exactly <b>Invoices</b> and <b>Payments</b>. Row 1 holds the headers; you type the columns marked "you type".</p>
+    <table class="compare">
+      <tr><th>Sheet</th><th>Columns you type</th><th>Columns with formulas</th></tr>
+      <tr><td>Invoices</td><td>A Invoice, B Client, C Due date, D Amount</td><td>E Paid, F Balance, G Days overdue, H Bucket</td></tr>
+      <tr><td>Payments</td><td>A Invoice, B Date, C Amount</td><td>D Check</td></tr>
+    </table>
+    <p>One row per payment. An invoice paid in three parts has three rows in Payments.</p>
+
+    <h3>2. Formulas in Invoices, row 2 (copy them down)</h3>
+    <p><b>E2, paid so far:</b></p>
+<pre><code>=IF($A2="","",SUMIF(Payments!$A$2:$A$1000,$A2,Payments!$C$2:$C$1000))</code></pre>
+    <p><b>F2, balance</b> (rounded, so that 0.10 + 0.20 really cancels a 0.30 invoice):</p>
+<pre><code>=IF($A2="","",ROUND(D2-E2,2))</code></pre>
+    <p><b>G2, days overdue</b> (0 when not yet due or already paid):</p>
+<pre><code>=IF($A2="","",IF(F2&gt;0,MAX(0,TODAY()-C2),0))</code></pre>
+    <p><b>H2, aging bucket:</b></p>
+<pre><code>=IF($A2="","",IF(F2&lt;=0,"Paid",IF(G2=0,"Current",IF(G2&lt;=30,"1-30 days",IF(G2&lt;=60,"31-60 days",IF(G2&lt;=90,"61-90 days","Over 90 days"))))))</code></pre>
+
+    <h3>3. Catch typos in Payments (D2)</h3>
+    <p>A payment with a mistyped invoice number silently disappears from every total. This flags it:</p>
+<pre><code>=IF($A2="","",IF(COUNTIF(Invoices!$A$2:$A$200,$A2)=0,"Unknown invoice",""))</code></pre>
+
+    <h3>4. The aging summary</h3>
+    <p>In J2:J6 type <code>Current</code>, <code>1-30 days</code>, <code>31-60 days</code>, <code>61-90 days</code> and <code>Over 90 days</code>. In K2, copied down to K6:</p>
+<pre><code>=SUMIF($H$2:$H$200,J2,$F$2:$F$200)</code></pre>
+    <p>Keep the word "days" in the labels: a cell where you type just <code>1-30</code> can turn into a date.</p>
+
+    <h3>Check it with these rows</h3>
+    <table class="compare">
+      <tr><th>Invoice</th><th>Due</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Bucket</th></tr>
+      <tr><td>F-001</td><td>in 10 days</td><td>1,000</td><td>400</td><td>600</td><td>Current</td></tr>
+      <tr><td>F-004</td><td>30 days ago</td><td>200</td><td>0</td><td>200</td><td>1-30 days</td></tr>
+      <tr><td>F-005</td><td>31 days ago</td><td>300</td><td>0</td><td>300</td><td>31-60 days</td></tr>
+      <tr><td>F-009</td><td>91 days ago</td><td>900</td><td>0</td><td>900</td><td>Over 90 days</td></tr>
+      <tr><td>F-010</td><td>45 days ago</td><td>250</td><td>100 + 150</td><td>0</td><td>Paid</td></tr>
+    </table>
+    <p>We ran these formulas in Excel for Windows. They use functions that also exist in Google Sheets. If your Excel writes decimals with a comma, type <code>;</code> instead of <code>,</code> between arguments. An overpaid invoice shows as Paid with a negative balance, so look for negatives now and then.</p>
+
+    <h3>If you would rather not maintain it</h3>
+    <p>Our <a href="./">Accounts Receivable Tracker</a> ($9.99, one-time) has this built in, plus client terms and credit limits, the invoices to chase first and a printable statement per client. There is a <a href="../../downloads/accounts-receivable-tracker-lite.zip">free Lite version</a> too; it tracks balances and days overdue, without the aging buckets.</p>
+    <div class="actions">
+      <a class="btn primary" href="./">See the tracker</a>
+      <a class="btn secondary" href="../../downloads/accounts-receivable-tracker-lite.zip">Download Lite (free)</a>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>&copy; 2026 HeroBytes</span>
+  <span><a href="../../">HeroBytes</a> &middot; <a href="mailto:sebas152000@gmail.com">Contact</a></span>
+</div></footer>
+</body>
+</html>

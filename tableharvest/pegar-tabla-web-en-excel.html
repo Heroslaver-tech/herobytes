@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pegar una tabla de una web en Excel sin fechas ni texto en los números - HeroBytes</title>
+<meta name="description" content="Excel convierte 1-2 en fecha, quita los ceros de 007 o deja 1,425.50 como texto al pegar desde una web. Cómo evitarlo, paso a paso y probado.">
+<meta property="og:title" content="Pegar una tabla de una web en Excel sin fechas ni texto en los números">
+<meta property="og:description" content="Excel convierte 1-2 en fecha, quita los ceros de 007 o deja 1,425.50 como texto al pegar desde una web. Cómo evitarlo, paso a paso y probado.">
+<meta property="og:image" content="https://heroslaver-tech.github.io/herobytes/assets/tableharvest/screenshot-1-preview.png">
+<link rel="canonical" href="https://heroslaver-tech.github.io/herobytes/tableharvest/pegar-tabla-web-en-excel.html">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<script defer src="../assets/stats.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="../"><img src="../assets/logo.svg" alt=""> HeroBytes</a>
+  <nav class="nav"><a href="../">Inicio</a><a class="cta" href="index.html">TableHarvest</a></nav>
+</div></header>
+
+<main>
+  <div class="wrap hero article" style="padding-bottom:16px">
+    <span class="eyebrow">Guía &middot; Excel</span>
+    <h1>Pegar una tabla de una web en Excel sin que los números se vuelvan fechas</h1>
+    <p class="lead">Copias un marcador "2-1" y Excel pone "2-ene". Un código "007" queda en "7". Un precio "1,425.50" queda como texto y no suma. Cada problema tiene su arreglo, y ninguno necesita instalar nada.</p>
+  </div>
+
+  <section style="border-top:0;padding-top:16px"><div class="wrap article">
+    <p>Lo probamos en Excel para Windows configurado en español (Colombia), donde los decimales llevan coma. Esto pasó al pegar la misma tabla con Ctrl+V:</p>
+    <table class="compare">
+      <tr><th>En la página</th><th>En Excel</th><th>Qué pasó</th></tr>
+      <tr><td>1-2</td><td>1-feb</td><td>Se volvió fecha</td></tr>
+      <tr><td>MAR1</td><td>mar-01</td><td>Se volvió fecha</td></tr>
+      <tr><td>007</td><td>7</td><td>Perdió los ceros</td></tr>
+      <tr><td>1,425.50</td><td>1,425.50 (texto)</td><td>SUMA lo ignora</td></tr>
+    </table>
+
+    <h3>Fechas y ceros perdidos: pasa por el Bloc de notas</h3>
+    <p>Poner las columnas en formato <b>Texto</b> y pegar con Ctrl+V <b>no sirve</b>: en nuestra prueba Excel convirtió igual, porque el navegador copia la tabla con formato y ese formato manda. Lo que sí funciona es quitar el formato antes:</p>
+    <ol class="steps">
+      <li>Copia la tabla en la página y pégala en el <b>Bloc de notas</b>.</li>
+      <li>En el Bloc de notas, selecciona todo (Ctrl+E o Ctrl+A) y vuelve a copiar.</li>
+      <li>En Excel, selecciona las columnas donde va a caer la tabla y ponlas en formato <b>Texto</b> (Ctrl+1 &gt; Número &gt; Texto).</li>
+      <li>Haz clic en la primera celda y pega. "1-2", "MAR1" y "007" quedan tal como estaban.</li>
+    </ol>
+    <p>Si la conversión ya ocurrió, no intentes arreglar las celdas cambiando el formato: el valor original ya se perdió. Borra y vuelve a pegar.</p>
+    <p><b>Otra vía, para tablas grandes:</b> si puedes bajar la tabla como archivo CSV, no lo abras con doble clic (convierte igual). Usa <b>Datos &gt; Desde texto/CSV</b> y, en la ventana de vista previa, en <b>Detección del tipo de datos</b> elige <b>No detectar los tipos de datos</b>.</p>
+
+    <h3>Números con punto decimal que quedan como texto</h3>
+    <p>Pasa cuando la página usa punto (1,425.50) y tu Excel usa coma, o al revés. Para convertir una columna ya pegada:</p>
+    <ol class="steps">
+      <li>Selecciona la columna y ve a <b>Datos &gt; Texto en columnas</b>.</li>
+      <li>Pulsa <b>Siguiente</b> dos veces y, en el paso 3, pulsa <b>Avanzadas</b>.</li>
+      <li>Pon <b>.</b> como separador decimal y <b>,</b> como separador de miles, acepta y pulsa <b>Finalizar</b>. Si ves ########, ensancha la columna.</li>
+    </ol>
+    <p>Con una fórmula: <code>=VALOR.NUMERO(A2;".";",")</code> (en Excel en inglés, <code>=NUMBERVALUE(A2,".",",")</code>).</p>
+
+    <h3>Si solo te molestan los números: TableHarvest</h3>
+    <p>Hicimos una extensión para Chrome, <a href="index.html">TableHarvest</a>, que copia cualquier tabla y le entrega a Excel cada número con su valor real: en la misma prueba, "1,425.50" llegó como el número 1.425,50 sin pasos extra. Copiar y bajar CSV es gratis. <b>Ojo:</b> no evita que Excel convierta "1-2" en fecha ni que quite los ceros de "007"; para eso usa el Bloc de notas de arriba.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://chromewebstore.google.com/detail/lbppdbcjnfacljmmkjpcogchlpjnmboe" rel="noopener">Añadir TableHarvest a Chrome</a>
+      <a class="btn secondary" href="export-html-table-to-excel.html">Más formas de exportar tablas (en inglés)</a>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>&copy; 2026 HeroBytes</span>
+  <span><a href="../">HeroBytes</a> &middot; <a href="mailto:sebas152000@gmail.com">Contacto</a></span>
+</div></footer>
+</body>
+</html>

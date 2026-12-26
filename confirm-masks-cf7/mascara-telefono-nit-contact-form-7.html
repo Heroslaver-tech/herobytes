@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Máscara de celular, cédula y NIT en Contact Form 7 - HeroBytes</title>
+<meta name="description" content="Cómo poner máscara a teléfono, cédula y NIT en Contact Form 7: con un código para copiar, sin jQuery, o con un plugin gratuito.">
+<meta property="og:title" content="Máscara de celular, cédula y NIT en Contact Form 7">
+<meta property="og:description" content="Cómo poner máscara a teléfono, cédula y NIT en Contact Form 7: con un código para copiar, sin jQuery, o con un plugin gratuito.">
+<meta property="og:image" content="https://heroslaver-tech.github.io/herobytes/assets/confirm-masks-cf7/screenshot-3.webp">
+<link rel="canonical" href="https://heroslaver-tech.github.io/herobytes/confirm-masks-cf7/mascara-telefono-nit-contact-form-7.html">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<script defer src="../assets/stats.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="../"><img src="../assets/logo.svg" alt=""> HeroBytes</a>
+  <nav class="nav"><a href="../">Inicio</a><a class="cta" href="./">El plugin</a></nav>
+</div></header>
+
+<main>
+  <div class="wrap hero article" style="padding-bottom:16px">
+    <span class="eyebrow">Guía &middot; WordPress &middot; Contact Form 7</span>
+    <h1>Máscara de celular, cédula y NIT en Contact Form 7</h1>
+    <p class="lead">Que el campo se ordene solo mientras la persona escribe: 300 123 4567 o 900.123.456-7. Contact Form 7 no lo trae. Aquí van dos formas, con un código para copiar y sin jQuery.</p>
+  </div>
+
+  <section style="border-top:0;padding-top:16px"><div class="wrap article">
+    <h2>Opción 1: con un pequeño código (sin plugin de máscaras)</h2>
+    <p>Primero marca cada campo con una clase en el formulario:</p>
+<pre><code>&lt;label&gt; Celular
+  [tel* celular class:mascara-celular] &lt;/label&gt;
+
+&lt;label&gt; NIT
+  [text* nit class:mascara-nit] &lt;/label&gt;</code></pre>
+    <p>Luego pega este código en el pie de la página, con un plugin de fragmentos de código o en tu tema hijo:</p>
+<pre><code>&lt;script&gt;
+var MASCARAS = { 'mascara-celular': '000 000 0000', 'mascara-nit': '000.000.000-0' };
+
+document.addEventListener('input', function (e) {
+  for (var clase in MASCARAS) {
+    if (!e.target.classList.contains(clase)) continue;
+    var digitos = e.target.value.replace(/\D/g, ''), salida = '', i = 0;
+    for (var c of MASCARAS[clase]) {
+      if (i &gt;= digitos.length) break;
+      salida += c === '0' ? digitos[i++] : c;
+    }
+    e.target.value = salida;
+  }
+});
+&lt;/script&gt;</code></pre>
+    <p>Lo probamos con Contact Form 7 6.2: al escribir 3001234567 queda <b>300 123 4567</b> y 9001234567 queda <b>900.123.456-7</b>. En cada máscara, <code>0</code> es un dígito y lo demás se escribe solo. Para otro campo, agrega otra línea a <code>MASCARAS</code>.</p>
+    <p><b>Lo que este código no hace:</b> no rechaza un campo incompleto, y si la persona corrige un número en la mitad, el cursor salta al final. Para celulares y NIT casi siempre basta.</p>
+
+    <h2>Opción 2: con un plugin gratuito, sin código</h2>
+    <p>Nuestro plugin <a href="./">HeroBytes Input Masks &amp; Confirm</a> agrega la máscara desde la etiqueta del campo:</p>
+<pre><code>[tel* celular mask:phone-co]
+[text* nit mask:nit]
+[text* cedula mask:digits]
+[text placa mask:AAA-000]</code></pre>
+    <ul>
+      <li><b>Incompleto no pasa:</b> el servidor rechaza un celular o NIT a medias.</li>
+      <li><b>Cursor en su sitio</b> al corregir, y teclado numérico en el teléfono.</li>
+      <li><b>Cédula:</b> <code>mask:digits</code> deja solo números (no pone puntos, porque su largo cambia).</li>
+      <li>Además puede mostrar una <a href="./#confirm">pantalla de confirmación</a> antes de enviar.</li>
+    </ul>
+    <p>La máscara ordena lo que se escribe, pero ni el código ni el plugin verifican que el NIT exista o que su dígito de verificación sea correcto.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://wordpress.org/plugins/herobytes-confirm-masks-for-contact-form-7/" rel="noopener">Instalar desde WordPress.org</a>
+      <a class="btn secondary" href="./">Ver todo lo que hace (en inglés)</a>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>&copy; 2026 HeroBytes</span>
+  <span><a href="../">HeroBytes</a> &middot; <a href="mailto:sebas152000@gmail.com">Contacto</a></span>
+</div></footer>
+</body>
+</html>
