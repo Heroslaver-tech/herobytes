@@ -118,7 +118,7 @@
           <li>10 días hábiles</li>
           <li>1 ronda de cambios, 15 días de soporte</li>
         </ul>
-        <a class="btn ghost" href="#contacto">Quiero Arranque</a>
+        <a class="btn ghost" href="#contacto" data-plan="Arranque">Quiero Arranque</a>
       </article>
       <article class="tier main reveal">
         <p class="flag">El que recomiendo</p>
@@ -134,7 +134,7 @@
           <li>15 días hábiles</li>
           <li>2 rondas de cambios, 30 días de soporte</li>
         </ul>
-        <a class="btn" href="#contacto">Quiero Negocio</a>
+        <a class="btn" href="#contacto" data-plan="Negocio">Quiero Negocio</a>
       </article>
       <article class="tier reveal">
         <h3>Completa</h3>
@@ -149,7 +149,7 @@
           <li>25 días hábiles</li>
           <li>3 rondas de cambios, 60 días de soporte</li>
         </ul>
-        <a class="btn ghost" href="#contacto">Quiero Completa</a>
+        <a class="btn ghost" href="#contacto" data-plan="Completa">Quiero Completa</a>
       </article>
     </div>
     <p class="upkeep reveal"><b>Mantenimiento opcional, $150.000 al mes.</b> Actualizaciones, copia de seguridad semanal, revisión de que la compra funcione y hasta 1 hora de cambios pequeños. Lo cancelas cuando quieras.</p>
@@ -196,7 +196,16 @@
   <div class="wrap">
     <h2>Cuéntame qué vendes.</h2>
     <p>Soy Sebastian, de HeroBytes. Dime cuántos productos tienes y desde qué ciudad envías, y te respondo con el paquete que te sirve.</p>
-    <p><a class="btn big" href="mailto:herobytes.co@gmail.com?subject=Quiero%20mi%20tienda%20online">Escribir a herobytes.co@gmail.com</a></p>
+    <p class="chosen" id="chosen" hidden></p>
+    <p class="address">herobytes.co@gmail.com</p>
+    <div class="ways" id="ways">
+      <a class="btn" id="via-gmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=herobytes.co@gmail.com&amp;su=Quiero%20mi%20tienda%20online&amp;body=Hola%20Sebastian%2C%0A%0AQu%C3%A9%20vendo%3A%20%0ACu%C3%A1ntos%20productos%20tengo%3A%20%0ADesde%20qu%C3%A9%20ciudad%20env%C3%ADo%3A%20" target="_blank" rel="noopener">Escribir desde Gmail</a>
+      <button class="btn line" type="button" id="copy-mail">Copiar correo</button>
+      <a class="btn line" id="via-app" href="mailto:herobytes.co@gmail.com?subject=Quiero%20mi%20tienda%20online&amp;body=Hola%20Sebastian%2C%0A%0AQu%C3%A9%20vendo%3A%20%0ACu%C3%A1ntos%20productos%20tengo%3A%20%0ADesde%20qu%C3%A9%20ciudad%20env%C3%ADo%3A%20">Abrir mi app de correo</a>
+      <!-- WhatsApp: set the number in WHATSAPP below and this button shows up. -->
+      <a class="btn line" id="via-whatsapp" href="#contacto" target="_blank" rel="noopener" hidden>Escribir por WhatsApp</a>
+    </div>
+    <p class="copied" id="copied" role="status"></p>
   </div>
 </section>
 </main>
@@ -205,6 +214,51 @@
   <div class="wrap"><span>HeroBytes &middot; Tiendas online &middot; &copy; 2026</span><a href="../">Otros productos de HeroBytes</a></div>
 </footer>
 <script>
+(function () {
+  var MAIL = 'herobytes.co@gmail.com';
+  var WHATSAPP = ''; // digits with country code, e.g. 57XXXXXXXXXX
+  var BODY = 'Hola Sebastian,\n\nQué vendo: \nCuántos productos tengo: \nDesde qué ciudad envío: ';
+  var gmail = document.getElementById('via-gmail'), app = document.getElementById('via-app'),
+    wa = document.getElementById('via-whatsapp'), chosen = document.getElementById('chosen'),
+    copy = document.getElementById('copy-mail'), status = document.getElementById('copied'), plan = '';
+
+  function update() {
+    var subject = 'Quiero mi tienda online' + (plan ? ' - paquete ' + plan : '');
+    gmail.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + MAIL + '&su=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(BODY);
+    app.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(BODY);
+    if (WHATSAPP) {
+      wa.hidden = false;
+      wa.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola Sebastian, ' + subject.toLowerCase() + '.');
+    }
+    chosen.hidden = !plan;
+    chosen.textContent = plan ? 'Paquete elegido: ' + plan : '';
+  }
+  document.querySelectorAll('a[href="#contacto"]:not(#via-whatsapp)').forEach(function (a) {
+    a.addEventListener('click', function () { plan = a.dataset.plan || plan; update(); });
+  });
+
+  // On phones the mail app is the reliable way; Gmail's compose link is meant for computers.
+  if (matchMedia('(pointer: coarse)').matches) {
+    app.classList.remove('line'); gmail.classList.add('line');
+    document.getElementById('ways').prepend(app);
+  }
+
+  function done(ok) {
+    status.textContent = ok ? 'Copiado. Pégalo en tu correo.' : 'No se pudo copiar: mantén presionado el correo para copiarlo.';
+  }
+  function fallback() {
+    var t = document.createElement('textarea');
+    t.value = MAIL; document.body.appendChild(t); t.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    t.remove(); done(ok);
+  }
+  copy.addEventListener('click', function () {
+    if (navigator.clipboard) navigator.clipboard.writeText(MAIL).then(function () { done(true); }, fallback);
+    else fallback();
+  });
+  update();
+})();
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
   document.documentElement.classList.add('motion');
   var io = new IntersectionObserver(function (es) {
