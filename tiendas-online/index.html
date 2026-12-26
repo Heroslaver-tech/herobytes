@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="tiendas.css?v=3">
+<link rel="stylesheet" href="tiendas.css?v=5">
 <script defer src="../assets/stats.js"></script>
 </head>
 <body>
@@ -196,19 +196,7 @@
   <div class="wrap">
     <div class="pitch">
       <h2>Cuéntame qué vendes.</h2>
-      <p>Soy Sebastian, de HeroBytes. Dime cuántos productos tienes y desde qué ciudad envías, y te respondo con el paquete que te sirve.</p>
-    </div>
-    <div class="card">
-      <p class="chosen" id="chosen" hidden></p>
-      <a class="btn primary" id="write" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=herobytes.co@gmail.com&amp;su=Quiero%20mi%20tienda%20online&amp;body=Hola%20Sebastian%2C%0A%0AQu%C3%A9%20vendo%3A%20%0ACu%C3%A1ntos%20productos%20tengo%3A%20%0ADesde%20qu%C3%A9%20ciudad%20env%C3%ADo%3A%20" target="_blank" rel="noopener">Escríbeme por Gmail</a>
-      <div class="mail">
-        <span>herobytes.co@gmail.com</span>
-        <button type="button" id="copy-mail" aria-label="Copiar correo" title="Copiar correo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
-      </div>
-      <p class="copied" id="copied" role="status"></p>
-      <p class="other"><a id="other" href="mailto:herobytes.co@gmail.com?subject=Quiero%20mi%20tienda%20online&amp;body=Hola%20Sebastian%2C%0A%0AQu%C3%A9%20vendo%3A%20%0ACu%C3%A1ntos%20productos%20tengo%3A%20%0ADesde%20qu%C3%A9%20ciudad%20env%C3%ADo%3A%20">o abre tu app de correo</a></p>
-      <!-- WhatsApp: set the number in WHATSAPP below and this button shows up. -->
-      <a class="btn ghost" id="via-whatsapp" href="#contacto" target="_blank" rel="noopener" hidden>Escríbeme por WhatsApp</a>
+      <p>Soy Sebastian, de HeroBytes. Llena el formulario y te respondo con el paquete que te sirve.</p>
       <div class="after">
         <h3>Qué pasa después</h3>
         <ol>
@@ -217,6 +205,34 @@
           <li>Si te convence, firmamos un acuerdo de una página y empiezo con el 50% de anticipo.</li>
         </ol>
       </div>
+    </div>
+    <div class="card">
+      <!-- FormSubmit: no account; the address must be activated once from the e-mail it sends. -->
+      <form id="lead" action="https://formsubmit.co/herobytes.co@gmail.com" method="post">
+        <input type="hidden" name="_subject" value="Quiero mi tienda online">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_template" value="table">
+        <input class="trap" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label>Nombre<input name="nombre" autocomplete="name" required></label>
+        <label>Correo o WhatsApp<input name="contacto" required></label>
+        <label class="full">¿Qué vendes?<input name="vende" placeholder="Ej. plantas, ropa, repostería" required></label>
+        <label>Productos<select name="productos"><option>No sé todavía</option><option>Hasta 10</option><option>11 a 30</option><option>31 a 80</option><option>Más de 80</option></select></label>
+        <label>Ciudad<input name="ciudad" autocomplete="address-level2" required></label>
+        <label class="full">Paquete<select name="paquete" id="plan"><option>Aún no sé</option><option>Arranque</option><option>Negocio</option><option>Completa</option></select></label>
+        <label class="full check"><input type="checkbox" name="autorizacion" value="Sí, autorizado" required><span>Autorizo el uso de mis datos para responderme, según la <a href="privacidad.html" target="_blank">política de datos</a>.</span></label>
+        <button class="btn primary full" type="submit">Enviar</button>
+        <p class="full formstate" id="state" role="status"></p>
+      </form>
+      <div class="thanks" id="thanks" tabindex="-1" hidden>
+        <h3>Gracias, ya me llegó.</h3>
+        <p>Te respondo al correo o WhatsApp que me dejaste.</p>
+      </div>
+      <p class="or">o escríbeme directo</p>
+      <div class="mail">
+        <span>herobytes.co@gmail.com</span>
+        <button type="button" id="copy-mail" aria-label="Copiar correo" title="Copiar correo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
+      </div>
+      <p class="copied" id="copied" role="status"></p>
     </div>
   </div>
 </section>
@@ -228,36 +244,55 @@
 <script>
 (function () {
   var MAIL = 'herobytes.co@gmail.com';
-  var WHATSAPP = ''; // digits with country code, e.g. 57XXXXXXXXXX
-  var BODY = 'Hola Sebastian,\n\nQué vendo: \nCuántos productos tengo: \nDesde qué ciudad envío: ';
-  var write = document.getElementById('write'), other = document.getElementById('other'),
-    wa = document.getElementById('via-whatsapp'), chosen = document.getElementById('chosen'),
-    copy = document.getElementById('copy-mail'), status = document.getElementById('copied'), plan = '';
-  // On phones the mail app is the reliable way; Gmail's compose link is meant for computers.
-  var touch = matchMedia('(pointer: coarse)').matches;
+  var form = document.getElementById('lead'), send = form.querySelector('button[type="submit"]'),
+    state = document.getElementById('state'), thanks = document.getElementById('thanks'),
+    select = document.getElementById('plan'),
+    copy = document.getElementById('copy-mail'), status = document.getElementById('copied');
 
-  function update() {
-    var subject = 'Quiero mi tienda online' + (plan ? ' - paquete ' + plan : '');
-    var gmail = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + MAIL + '&su=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(BODY);
-    var app = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(BODY);
-    write.href = touch ? app : gmail;
-    other.href = touch ? gmail : app;
-    if (WHATSAPP) {
-      wa.hidden = false;
-      wa.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola Sebastian, ' + subject.toLowerCase() + '.');
+  document.querySelectorAll('a[data-plan]').forEach(function (a) {
+    a.addEventListener('click', function () { select.value = a.dataset.plan; });
+  });
+
+  form.noValidate = true;
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var wrong = [].filter.call(form.elements, function (f) {
+      var bad = f.willValidate && (!f.checkValidity() || (f.required && f.type !== 'checkbox' && !f.value.trim()));
+      f.setAttribute('aria-invalid', bad ? 'true' : 'false');
+      return bad;
+    });
+    state.className = 'full formstate error';
+    if (wrong.length) {
+      state.textContent = 'Completa los campos marcados.';
+      wrong[0].focus();
+      return;
     }
-    chosen.hidden = !plan;
-    chosen.textContent = plan ? 'Paquete elegido: ' + plan : '';
-  }
-  if (touch) {
-    write.textContent = 'Escríbeme un correo';
-    write.removeAttribute('target');
-    other.textContent = 'o escribe desde Gmail en el navegador';
-    other.target = '_blank';
-    other.rel = 'noopener';
-  }
-  document.querySelectorAll('a[href="#contacto"]:not(#via-whatsapp)').forEach(function (a) {
-    a.addEventListener('click', function () { plan = a.dataset.plan || plan; update(); });
+    var data = new FormData(form), contact = data.get('contacto').trim();
+    if (/^\S+@\S+\.\S+$/.test(contact)) data.append('email', contact);
+    var abort = new AbortController(), timer = setTimeout(function () { abort.abort(); }, 15000);
+    send.disabled = true;
+    send.textContent = 'Enviando...';
+    state.textContent = '';
+    fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), { method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: abort.signal })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      })
+      .then(function (answer) {
+        // FormSubmit answers 200 with success "false" when it did not deliver.
+        if (String(answer.success) === 'false') throw new Error(answer.message);
+        form.hidden = true;
+        thanks.hidden = false;
+        thanks.focus();
+      })
+      .catch(function () {
+        state.textContent = 'No se pudo enviar. Lo que escribiste sigue aquí: intenta de nuevo o escríbeme a ' + MAIL + '.';
+      })
+      .then(function () {
+        clearTimeout(timer);
+        send.disabled = false;
+        send.textContent = 'Enviar';
+      });
   });
 
   function done(ok) {
@@ -275,7 +310,6 @@
     if (navigator.clipboard) navigator.clipboard.writeText(MAIL).then(function () { done(true); }, fallback);
     else fallback();
   });
-  update();
 })();
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
   document.documentElement.classList.add('motion');
